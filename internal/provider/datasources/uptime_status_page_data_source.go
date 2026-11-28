@@ -31,26 +31,27 @@ type uptimeStatusPageDataSource struct {
 // statusPageModel describes the common status page data model used by both
 // the single status page and status pages list data sources.
 type statusPageModel struct {
-	ID                    types.Int64  `tfsdk:"id"`
-	ProjectID             types.Int64  `tfsdk:"project_id"`
-	Name                  types.String `tfsdk:"name"`
-	Subdomain             types.String `tfsdk:"subdomain"`
-	Domain                types.String `tfsdk:"domain"`
-	Title                 types.String `tfsdk:"title"`
-	Description           types.String `tfsdk:"description"`
-	SearchEngineIndexed   types.Bool   `tfsdk:"search_engine_indexed"`
-	ShowResponseTimes     types.Bool   `tfsdk:"show_response_times"`
-	WebsiteURL            types.String `tfsdk:"website_url"`
-	ColorScheme           types.String `tfsdk:"color_scheme"`
-	Timeframe             types.Int64  `tfsdk:"timeframe"`
-	Theme                 types.Object `tfsdk:"theme"`
-	Components            types.List   `tfsdk:"components"`
-	AccessIPs             types.List   `tfsdk:"access_ips"`
-	AccessPasswordEnabled types.Bool   `tfsdk:"access_password_enabled"`
-	AccessTokenEnabled    types.Bool   `tfsdk:"access_token_enabled"`
-	Tags                  types.Set    `tfsdk:"tags"`
-	CreatedAt             types.String `tfsdk:"created_at"`
-	UpdatedAt             types.String `tfsdk:"updated_at"`
+	ID                     types.Int64  `tfsdk:"id"`
+	ProjectID              types.Int64  `tfsdk:"project_id"`
+	Name                   types.String `tfsdk:"name"`
+	Subdomain              types.String `tfsdk:"subdomain"`
+	Domain                 types.String `tfsdk:"domain"`
+	Title                  types.String `tfsdk:"title"`
+	Description            types.String `tfsdk:"description"`
+	SearchEngineIndexed    types.Bool   `tfsdk:"search_engine_indexed"`
+	ShowResponseTimes      types.Bool   `tfsdk:"show_response_times"`
+	WebsiteURL             types.String `tfsdk:"website_url"`
+	ColorScheme            types.String `tfsdk:"color_scheme"`
+	Timeframe              types.Int64  `tfsdk:"timeframe"`
+	Theme                  types.Object `tfsdk:"theme"`
+	Components             types.List   `tfsdk:"components"`
+	AccessIPs              types.List   `tfsdk:"access_ips"`
+	AccessPasswordEnabled  types.Bool   `tfsdk:"access_password_enabled"`
+	AccessTokenEnabled     types.Bool   `tfsdk:"access_token_enabled"`
+	AccessIdentityProvider types.String `tfsdk:"access_identity_provider"`
+	Tags                   types.Set    `tfsdk:"tags"`
+	CreatedAt              types.String `tfsdk:"created_at"`
+	UpdatedAt              types.String `tfsdk:"updated_at"`
 }
 
 // mapStatusPageToModel maps an API status page response to the shared status page model
@@ -287,6 +288,7 @@ func mapStatusPageToModel(ctx context.Context, page *client.StatusPageResponse, 
 
 	model.AccessPasswordEnabled = types.BoolValue(page.AccessPasswordEnabled)
 	model.AccessTokenEnabled = types.BoolValue(page.AccessTokenEnabled)
+	model.AccessIdentityProvider = types.StringPointerValue(page.AccessIdentityProvider)
 
 	return model
 }
@@ -521,6 +523,10 @@ func statusPageSchemaAttributes() map[string]schema.Attribute {
 		"access_token_enabled": schema.BoolAttribute{
 			Computed:    true,
 			Description: "Whether an access token is currently set on the status page",
+		},
+		"access_identity_provider": schema.StringAttribute{
+			Computed:    true,
+			Description: "Identity provider whose users can access the status page, phare allows the members of the organization who can view the status page in Phare",
 		},
 	}
 }

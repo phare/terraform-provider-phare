@@ -50,10 +50,10 @@ func integrationOutgoingWebhookSettingsAttributes() map[string]schema.Attribute 
 		},
 		"url": schema.StringAttribute{
 			Required:            true,
-			Description:         "URL receiving the webhook requests (up to 250 characters)",
-			MarkdownDescription: "URL receiving the webhook requests (up to 250 characters)",
+			Description:         "URL receiving the webhook requests (up to 2048 characters)",
+			MarkdownDescription: "URL receiving the webhook requests (up to 2048 characters)",
 			Validators: []validator.String{
-				stringvalidator.LengthAtMost(250),
+				stringvalidator.LengthAtMost(2048),
 				stringvalidator.RegexMatches(regexp.MustCompile(`^https?://`), "must be a valid http or https URL"),
 			},
 		},

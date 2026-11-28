@@ -100,7 +100,11 @@ resource "phare_uptime_status_page" "main" {
   access_password = "supersecret"
   access_token    = "my-access-token"
   access_ips      = ["192.168.1.0/24", "10.0.0.1"]
-  tags            = ["environment:production"]
+
+  # Let the members of the organization sign in with Phare
+  access_identity_provider = "phare"
+
+  tags = ["environment:production"]
 }
 ```
 
@@ -120,6 +124,7 @@ resource "phare_uptime_status_page" "main" {
 
 ### Optional
 
+- `access_identity_provider` (String) Identity provider whose users can access the status page, `phare` allows the members of the organization who can view the status page in Phare. Requires an active Scale plan subscription.
 - `access_ips` (List of String) List of IP addresses or CIDR ranges allowed to access the status page. Requires an active Scale plan subscription.
 - `access_password` (String, Sensitive) Password required to access the status page. Requires an active Scale plan subscription.
 - `access_token` (String, Sensitive) Token required to access the status page. Requires an active Scale plan subscription.

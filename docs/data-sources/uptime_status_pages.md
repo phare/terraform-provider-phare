@@ -37,6 +37,7 @@ data "phare_uptime_status_pages" "production" {
 
 Read-Only:
 
+- `access_identity_provider` (String) Identity provider whose users can access the status page, phare allows the members of the organization who can view the status page in Phare
 - `access_ips` (List of String) List of IP addresses or CIDR ranges allowed to access the status page
 - `access_password_enabled` (Boolean) Whether a password is currently set on the status page
 - `access_token_enabled` (Boolean) Whether an access token is currently set on the status page
