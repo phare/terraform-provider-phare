@@ -160,6 +160,8 @@ func CheckDestroy(projectScope string) testingresource.TestCheckFunc {
 				_, err = scopedClient.GetAlertRule(ctx, id)
 			case "phare_uptime_monitor_http", "phare_uptime_monitor_tcp", "phare_uptime_monitor_icmp":
 				_, err = scopedClient.GetMonitor(ctx, id)
+			case "phare_uptime_heartbeat":
+				_, err = scopedClient.GetHeartbeat(ctx, id)
 			case "phare_uptime_status_page":
 				_, err = scopedClient.GetStatusPage(ctx, id)
 			case "phare_integration_email", "phare_integration_ilert", "phare_integration_ntfy",
