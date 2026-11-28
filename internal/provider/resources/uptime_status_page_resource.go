@@ -66,40 +66,49 @@ type ComponentModel struct {
 
 // UptimeStatusPageModel defines the data model for the status page resource
 type UptimeStatusPageModel struct {
-	AccessIPs             types.List    `tfsdk:"access_ips"`
-	AccessPassword        types.String  `tfsdk:"access_password"`
-	AccessPasswordEnabled types.Bool    `tfsdk:"access_password_enabled"`
-	AccessToken           types.String  `tfsdk:"access_token"`
-	AccessTokenEnabled    types.Bool    `tfsdk:"access_token_enabled"`
-	ColorScheme           types.String  `tfsdk:"color_scheme"`
-	Components            types.List    `tfsdk:"components"`
-	CreatedAt             types.String  `tfsdk:"created_at"`
-	Description           types.String  `tfsdk:"description"`
-	Domain                types.String  `tfsdk:"domain"`
-	FaviconDark           types.String  `tfsdk:"favicon_dark"`
-	FaviconLight          types.String  `tfsdk:"favicon_light"`
-	Id                    types.Int64   `tfsdk:"id"`
-	LogoDark              types.String  `tfsdk:"logo_dark"`
-	LogoLight             types.String  `tfsdk:"logo_light"`
-	Name                  types.String  `tfsdk:"name"`
-	ProjectId             types.Int64   `tfsdk:"project_id"`
-	SearchEngineIndexed   types.Bool    `tfsdk:"search_engine_indexed"`
-	ShowResponseTimes     types.Bool    `tfsdk:"show_response_times"`
-	Subdomain             types.String  `tfsdk:"subdomain"`
-	SubscriptionChannels  types.List    `tfsdk:"subscription_channels"`
-	Tags                  types.Set     `tfsdk:"tags"`
-	Theme                 types.Object  `tfsdk:"theme"`
-	Timeframe             types.Int64   `tfsdk:"timeframe"`
-	Title                 types.String  `tfsdk:"title"`
-	UpdatedAt             types.String  `tfsdk:"updated_at"`
-	WebsiteUrl            types.String  `tfsdk:"website_url"`
-	ProjectScope          types.Dynamic `tfsdk:"project_scope"`
+	AccessIdentityProvider types.String  `tfsdk:"access_identity_provider"`
+	AccessIPs              types.List    `tfsdk:"access_ips"`
+	AccessPassword         types.String  `tfsdk:"access_password"`
+	AccessPasswordEnabled  types.Bool    `tfsdk:"access_password_enabled"`
+	AccessToken            types.String  `tfsdk:"access_token"`
+	AccessTokenEnabled     types.Bool    `tfsdk:"access_token_enabled"`
+	ColorScheme            types.String  `tfsdk:"color_scheme"`
+	Components             types.List    `tfsdk:"components"`
+	CreatedAt              types.String  `tfsdk:"created_at"`
+	Description            types.String  `tfsdk:"description"`
+	Domain                 types.String  `tfsdk:"domain"`
+	FaviconDark            types.String  `tfsdk:"favicon_dark"`
+	FaviconLight           types.String  `tfsdk:"favicon_light"`
+	Id                     types.Int64   `tfsdk:"id"`
+	LogoDark               types.String  `tfsdk:"logo_dark"`
+	LogoLight              types.String  `tfsdk:"logo_light"`
+	Name                   types.String  `tfsdk:"name"`
+	ProjectId              types.Int64   `tfsdk:"project_id"`
+	SearchEngineIndexed    types.Bool    `tfsdk:"search_engine_indexed"`
+	ShowResponseTimes      types.Bool    `tfsdk:"show_response_times"`
+	Subdomain              types.String  `tfsdk:"subdomain"`
+	SubscriptionChannels   types.List    `tfsdk:"subscription_channels"`
+	Tags                   types.Set     `tfsdk:"tags"`
+	Theme                  types.Object  `tfsdk:"theme"`
+	Timeframe              types.Int64   `tfsdk:"timeframe"`
+	Title                  types.String  `tfsdk:"title"`
+	UpdatedAt              types.String  `tfsdk:"updated_at"`
+	WebsiteUrl             types.String  `tfsdk:"website_url"`
+	ProjectScope           types.Dynamic `tfsdk:"project_scope"`
 }
 
 // UptimeStatusPageResourceSchema defines the schema for the status page resource
 func UptimeStatusPageResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
+			"access_identity_provider": schema.StringAttribute{
+				Optional:            true,
+				Description:         "Identity provider whose users can access the status page, phare allows the members of the organization who can view the status page in Phare. Requires an active Scale plan subscription.",
+				MarkdownDescription: "Identity provider whose users can access the status page, `phare` allows the members of the organization who can view the status page in Phare. Requires an active Scale plan subscription.",
+				Validators: []validator.String{
+					stringvalidator.OneOf("phare"),
+				},
+			},
 			"access_ips": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
@@ -1192,6 +1201,9 @@ func (r *uptimeStatusPageResource) Create(ctx context.Context, req resource.Crea
 		apiReq.AccessPassword = &password
 	}
 
+	// Always send the identity provider, a null value removes it
+	apiReq.AccessIdentityProvider = plan.AccessIdentityProvider.ValueStringPointer()
+
 	// Call API to create status page
 	apiResp, err := scopedClient.CreateStatusPage(ctx, apiReq)
 	if err != nil {
@@ -1273,6 +1285,7 @@ func (r *uptimeStatusPageResource) Create(ctx context.Context, req resource.Crea
 	// Map access enabled flags from API response (token/password values are write-only and not returned)
 	plan.AccessPasswordEnabled = types.BoolValue(apiResp.AccessPasswordEnabled)
 	plan.AccessTokenEnabled = types.BoolValue(apiResp.AccessTokenEnabled)
+	plan.AccessIdentityProvider = types.StringPointerValue(apiResp.AccessIdentityProvider)
 
 	// Upload files if any are specified (Create has no prior state)
 	if hasFileChanges(&plan, nil) {
@@ -1390,6 +1403,7 @@ func (r *uptimeStatusPageResource) Read(ctx context.Context, req resource.ReadRe
 	// Map access enabled flags from API response (token/password values are write-only and not returned)
 	state.AccessPasswordEnabled = types.BoolValue(apiResp.AccessPasswordEnabled)
 	state.AccessTokenEnabled = types.BoolValue(apiResp.AccessTokenEnabled)
+	state.AccessIdentityProvider = types.StringPointerValue(apiResp.AccessIdentityProvider)
 	// Preserve write-only access_token and access_password from prior state since the API never returns them
 
 	// Save updated data into Terraform state
@@ -1505,6 +1519,9 @@ func (r *uptimeStatusPageResource) Update(ctx context.Context, req resource.Upda
 		apiReq.AccessPassword = &password
 	}
 
+	// Always send the identity provider, a null value removes it
+	apiReq.AccessIdentityProvider = plan.AccessIdentityProvider.ValueStringPointer()
+
 	// Call API to update status page using ID from current state (note: API uses POST not PUT)
 	apiResp, err := scopedClient.UpdateStatusPage(ctx, state.Id.ValueInt64(), apiReq)
 	if err != nil {
@@ -1586,6 +1603,7 @@ func (r *uptimeStatusPageResource) Update(ctx context.Context, req resource.Upda
 	// Map access enabled flags from API response (token/password values are write-only and not returned)
 	plan.AccessPasswordEnabled = types.BoolValue(apiResp.AccessPasswordEnabled)
 	plan.AccessTokenEnabled = types.BoolValue(apiResp.AccessTokenEnabled)
+	plan.AccessIdentityProvider = types.StringPointerValue(apiResp.AccessIdentityProvider)
 
 	// Upload or remove files based on plan vs state differences
 	if hasFileChanges(&plan, &state) {

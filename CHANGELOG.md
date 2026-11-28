@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `access_identity_provider` parameter on the `phare_uptime_status_page` resource, to let members of the organization sign in to private status pages with Phare.
+- `access_identity_provider` computed attribute on the `phare_uptime_status_page` and `phare_uptime_status_pages` data sources.
+
+### Changed
+
+- `url` of the `phare_integration_outgoing_webhook` resource accepts up to 2048 characters, up from 250.
+
 ## [1.2.2] - 2026-11-29
 
 ### Added

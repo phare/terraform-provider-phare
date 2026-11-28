@@ -2,6 +2,7 @@ package client
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -83,4 +84,46 @@ func TestUpdateStatusPageWithFiles_SendsEmptyTagsFieldWhenUnset(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, fieldPresent)
 	require.Equal(t, "", receivedTags)
+}
+
+func TestStatusPageRequest_SendsAccessIdentityProvider(t *testing.T) {
+	var received map[string]any
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&received))
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"id": 1, "project_id": 1, "name": "sp", "components": [], "access_identity_provider": "phare", "created_at": "2026-01-01", "updated_at": "2026-01-01"}`))
+	}))
+	defer server.Close()
+
+	c, err := NewClient(server.URL, "token", 10_000_000_000, "", "", "1.0", "1.0", true)
+	require.NoError(t, err)
+
+	provider := "phare"
+	resp, err := c.UpdateStatusPage(context.Background(), 1, &StatusPageRequest{Name: "sp", AccessIdentityProvider: &provider})
+	require.NoError(t, err)
+	require.Equal(t, "phare", received["access_identity_provider"])
+	require.NotNil(t, resp.AccessIdentityProvider)
+	require.Equal(t, "phare", *resp.AccessIdentityProvider)
+}
+
+func TestStatusPageRequest_SendsNullAccessIdentityProviderToRemoveIt(t *testing.T) {
+	var received map[string]any
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&received))
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"id": 1, "project_id": 1, "name": "sp", "components": [], "access_identity_provider": null, "created_at": "2026-01-01", "updated_at": "2026-01-01"}`))
+	}))
+	defer server.Close()
+
+	c, err := NewClient(server.URL, "token", 10_000_000_000, "", "", "1.0", "1.0", true)
+	require.NoError(t, err)
+
+	resp, err := c.UpdateStatusPage(context.Background(), 1, &StatusPageRequest{Name: "sp"})
+	require.NoError(t, err)
+	value, present := received["access_identity_provider"]
+	require.True(t, present)
+	require.Nil(t, value)
+	require.Nil(t, resp.AccessIdentityProvider)
 }

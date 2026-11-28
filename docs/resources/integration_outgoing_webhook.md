@@ -49,4 +49,4 @@ resource "phare_integration_outgoing_webhook" "automation" {
 Required:
 
 - `secret` (String, Sensitive) Secret used to sign the webhook requests (10-250 characters), [see docs](https://docs.phare.io/integrations/outgoing-webhook#delivery-details). The API never returns this value, it is kept from the Terraform state and changes made outside of Terraform are not detected.
-- `url` (String) URL receiving the webhook requests (up to 250 characters)
+- `url` (String) URL receiving the webhook requests (up to 2048 characters)
