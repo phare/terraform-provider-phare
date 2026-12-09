@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `body` in the `request` block of the `phare_uptime_monitor_http` resource accepts up to 2048 characters, up from 500.
+
 ## [1.2.3] - 2026-11-29
 
 ### Added

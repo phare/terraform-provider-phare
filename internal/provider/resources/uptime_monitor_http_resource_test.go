@@ -276,13 +276,13 @@ func TestUptimeMonitorHttpResource_SchemaValidation(t *testing.T) {
 				expectError: false,
 			},
 			{
-				name:        "valid 500 chars body",
-				val:         types.StringValue(strings.Repeat("a", 500)),
+				name:        "valid 2048 chars body",
+				val:         types.StringValue(strings.Repeat("a", 2048)),
 				expectError: false,
 			},
 			{
-				name:        "invalid 501 chars body",
-				val:         types.StringValue(strings.Repeat("a", 501)),
+				name:        "invalid 2049 chars body",
+				val:         types.StringValue(strings.Repeat("a", 2049)),
 				expectError: true,
 			},
 			{

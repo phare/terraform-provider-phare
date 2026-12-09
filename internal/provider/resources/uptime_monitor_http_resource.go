@@ -130,7 +130,7 @@ func UptimeMonitorHttpResourceSchema(ctx context.Context) schema.Schema {
 							helpers.TrimString(),
 						},
 						Validators: []validator.String{
-							helpers.TrimmedLengthAtMost(500),
+							helpers.TrimmedLengthAtMost(2048),
 						},
 					},
 					"follow_redirects": schema.BoolAttribute{
