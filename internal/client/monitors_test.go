@@ -49,7 +49,7 @@ func TestListMonitors_NoTagsOmitsTagParams(t *testing.T) {
 func TestMonitorResponse_DecodesTags(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"id": 1, "project_id": 1, "name": "mon", "protocol": "http", "request": {}, "interval": 60, "timeout": 1000, "incident_confirmations": 1, "recovery_confirmations": 1, "region_threshold": 1, "regions": ["eu-fra-cdg"], "tags": ["environment:production", "team:backend"], "status": "up", "paused": false, "created_at": "2026-01-01", "updated_at": "2026-01-01"}`))
+		w.Write([]byte(`{"id": 1, "project_id": 1, "name": "mon", "protocol": "http", "request": {}, "interval": 60, "timeout": 5000, "incident_confirmations": 1, "recovery_confirmations": 1, "region_threshold": 1, "regions": ["eu-fra-cdg"], "tags": ["environment:production", "team:backend"], "status": "up", "paused": false, "created_at": "2026-01-01", "updated_at": "2026-01-01"}`))
 	}))
 	defer server.Close()
 

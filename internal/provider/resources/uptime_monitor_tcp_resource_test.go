@@ -671,3 +671,49 @@ func TestUptimeMonitorTcpResource_ImportState(t *testing.T) {
 		require.Equal(t, "my-project", helpers.GetDynamicStringValue(model.ProjectScope))
 	})
 }
+
+func TestUptimeMonitorResources_TimeoutValidation(t *testing.T) {
+	resources := map[string]resource.Resource{
+		"http": NewUptimeMonitorHttpResource(),
+		"tcp":  NewUptimeMonitorTcpResource(),
+		"icmp": NewUptimeMonitorIcmpResource(),
+	}
+
+	testCases := []struct {
+		name        string
+		val         types.Int64
+		expectError bool
+	}{
+		{name: "invalid 1000", val: types.Int64Value(1000), expectError: true},
+		{name: "invalid 4000", val: types.Int64Value(4000), expectError: true},
+		{name: "valid minimum 5000", val: types.Int64Value(5000), expectError: false},
+		{name: "valid maximum 30000", val: types.Int64Value(30000), expectError: false},
+		{name: "invalid 5500", val: types.Int64Value(5500), expectError: true},
+		{name: "unknown value skipped", val: types.Int64Unknown(), expectError: false},
+	}
+
+	for protocol, r := range resources {
+		resp := &resource.SchemaResponse{}
+		r.Schema(context.Background(), resource.SchemaRequest{}, resp)
+
+		timeoutAttr, ok := resp.Schema.Attributes["timeout"].(schema.Int64Attribute)
+		require.True(t, ok)
+		require.NotEmpty(t, timeoutAttr.Validators)
+
+		for _, tc := range testCases {
+			t.Run(protocol+" "+tc.name, func(t *testing.T) {
+				valReq := validator.Int64Request{
+					Path:        path.Root("timeout"),
+					ConfigValue: tc.val,
+				}
+				valResp := &validator.Int64Response{}
+
+				for _, v := range timeoutAttr.Validators {
+					v.ValidateInt64(context.Background(), valReq, valResp)
+				}
+
+				require.Equal(t, tc.expectError, valResp.Diagnostics.HasError())
+			})
+		}
+	}
+}

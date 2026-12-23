@@ -162,7 +162,7 @@ func AddCommonValidators(ctx context.Context, resourceSchema *schema.Schema) {
 
 	if attr, ok := resourceSchema.Attributes["timeout"].(schema.Int64Attribute); ok {
 		attr.Validators = []validator.Int64{
-			int64validator.OneOf(1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 15000, 20000, 25000, 30000),
+			int64validator.OneOf(5000, 6000, 7000, 8000, 9000, 10000, 15000, 20000, 25000, 30000),
 		}
 		resourceSchema.Attributes["timeout"] = attr
 	}
